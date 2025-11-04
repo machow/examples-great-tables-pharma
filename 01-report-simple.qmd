@@ -30,7 +30,9 @@ tbl = pl.read_csv("data/simple.csv")
 ```{python}
 # Pull out N values for column labels ---
 n_overall = (
-    tbl[0, ["placebo", "xanomeline_ld", "xanomeline_hd", "total"]]
+    tbl
+    .filter(pl.col("category") == "Age (y)", pl.col("label") == "n")
+    .select("placebo", "xanomeline_ld", "xanomeline_hd", "total")
     .cast(pl.Int64)
     .row(0, named=True)
 )
@@ -62,7 +64,8 @@ cleaned = (
 
 ```{python}
 gt_table_final = (
-    GT(cleaned)
+    cleaned
+    .style
     .tab_header(
         title="Table 14.2.01",
         subtitle="Summary of Demographic and Baseline Characteristics",
