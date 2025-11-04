@@ -1,0 +1,10 @@
+age,condition,n
+<65 yrs,placebo,14
+<65 yrs,xanomeline_ld,8
+<65 yrs,xanomeline_hd,11
+65-80 yrs,placebo,42
+65-80 yrs,xanomeline_ld,47
+65-80 yrs,xanomeline_hd,55
+≥80 yrs,placebo,30
+≥80 yrs,xanomeline_ld,29
+≥80 yrs,xanomeline_hd,18
