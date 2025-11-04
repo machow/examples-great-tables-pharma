@@ -2,11 +2,87 @@
 output: html_document
 ---
 
+* Overall sample size in each column label.
+* Percentages in some rows (e.g. placebo and placebo_pct column get combined)
+* 
+
 ```{python}
 import polars as pl
 import polars.selectors as cs
 from great_tables import GT, md, vals
 from datetime import datetime
+```
+
+## Full example
+
+```{python}
+import polars as pl
+import polars.selectors as cs
+from great_tables import GT, md, vals
+from datetime import datetime
+
+tbl = pl.read_csv("csv_data/data-14_2_01.csv")
+```
+
+```{python}
+# Pull out N values for column labels ---
+n_overall = (
+    tbl[0, ["placebo", "xanomeline_ld", "xanomeline_hd", "total"]]
+    .cast(pl.Int64)
+    .row(0, named=True)
+)
+
+sel_conds = cs.by_name(["placebo", "xanomeline_ld", "xanomeline_hd", "total"])
+sel_pct = cs.ends_with("_pct")
+```
+
+```{python}
+cleaned = (
+    tbl
+    # format values
+    .with_columns(
+        vals.fmt_number(sel_conds, n_sigfig=3),
+        vals.fmt_percent(sel_pct, decimals=0, scale_values=False, pattern=" ({x})"),
+        vals.fmt_number(pl.col("p"), decimals=4),
+    )
+    # combine number and percent columns
+    .with_columns(
+        placebo=pl.col("placebo") + pl.col("placebo_pct").fill_null(""),
+        xanomeline_ld=pl.col("xanomeline_ld")
+        + pl.col("xanomeline_ld_pct").fill_null(""),
+        total=pl.col("total") + pl.col("total_pct").fill_null(""),
+    )
+)
+
+```
+
+
+```{python}
+gt_table_final = (
+    GT(cleaned)
+    .tab_header(
+        title="Table 14.2.01",
+        subtitle="Summary of Demographic and Baseline Characteristics",
+    )
+    .sub_missing(missing_text="")
+    .cols_hide(columns=cs.ends_with("_pct"))
+    .cols_label(
+        placebo=md(f"Placebo  \n(N={n_overall['placebo']})"),
+        xanomeline_ld=md(
+            f"Xanomeline  \nLow Dose  \n(N={n_overall['xanomeline_ld']})"
+        ),
+        xanomeline_hd=md(
+            f"Xanomeline  \nHigh Dose  \n(N={n_overall['xanomeline_hd']})"
+        ),
+        total=md(f"Total  \n(N={n_overall['total']})"),
+        p="p-value[1]",
+    )
+    .tab_source_note(
+        source_note=f"Program Source: 14-2.01 Executed: (Draft) {datetime.now().date().isoformat()}"
+    )
+)
+
+gt_table_final
 ```
 
 ## Data preparation work before generating the summary table
@@ -184,3 +260,4 @@ gt_table_final = (
 
 gt_table_final
 ```
+
