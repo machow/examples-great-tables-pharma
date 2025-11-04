@@ -1,0 +1,10 @@
+[project]
+name = "great-tables-and-tfls"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "great-tables>=0.19.0",
+    "polars>=1.35.1",
+]
